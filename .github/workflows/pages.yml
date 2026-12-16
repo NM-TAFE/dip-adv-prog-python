@@ -1,0 +1,54 @@
+# Publishes index.html to the class website:
+# https://nm-tafe.github.io/dip-adv-prog-python/
+#
+# NM-TAFE only allows actions stored in its own repositories, so this uses plain
+# git and gh commands instead of actions/checkout and actions/deploy-pages.
+#
+# New semester? Update the branch below and BRANCH in index.html.
+name: Deploy class website
+
+on:
+  push:
+    branches: ["2026S2"]
+    paths:
+      - "index.html"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: write # push the gh-pages branch
+  pages: write # request a Pages build
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
+    steps:
+      - name: Get the site files
+        run: |
+          gh auth setup-git
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$REPO_URL" source
+          mkdir site
+          cp source/index.html site/
+          touch site/.nojekyll
+
+      # gh-pages only holds generated output, so it is replaced on every deploy.
+      - name: Publish to the gh-pages branch
+        working-directory: site
+        run: |
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "Deploy $GITHUB_SHA"
+          git push --force "$REPO_URL" gh-pages
+
+      - name: Request a Pages build
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" ||
+            echo "::warning::No Pages build started. Check Settings > Pages is set to deploy from the gh-pages branch."

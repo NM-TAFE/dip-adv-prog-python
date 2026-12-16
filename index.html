@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Advanced Programming in Python – Class Sessions</title>
+    <meta
+      name="description"
+      content="Class demos, activities and resources for the Advanced Diploma programming classes at North Metropolitan TAFE."
+    />
+
+    <!-- Bulma -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    <style>
+      a.card-link {
+        display: block;
+        height: 100%;
+        color: inherit;
+      }
+
+      .card {
+        height: 100%;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(10, 10, 10, 0.15);
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Hero -->
+    <section class="hero is-primary is-bold">
+      <div class="hero-body">
+        <div class="container">
+          <h1 class="title">Advanced Programming in Python</h1>
+          <p class="subtitle">
+            Weekly sessions complementing Canvas and in-class activities
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navbar -->
+    <nav class="navbar is-light" role="navigation" aria-label="main navigation">
+      <div class="container">
+        <div class="navbar-brand">
+          <a
+            role="button"
+            class="navbar-burger"
+            aria-label="menu"
+            aria-expanded="false"
+            data-target="mainNav"
+            href="#mainNav"
+          >
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+          </a>
+        </div>
+
+        <div id="mainNav" class="navbar-menu">
+          <div class="navbar-start">
+            <div class="navbar-item has-dropdown is-hoverable">
+              <a class="navbar-link" href="#weeks">Weeks</a>
+              <div id="weeksDropdown" class="navbar-dropdown"></div>
+            </div>
+            <a class="navbar-item" data-path="notifier-app">Notifier App</a>
+            <a class="navbar-item" data-path="resources/Project Kick Off">
+              Project Kick Off
+            </a>
+            <a class="navbar-item" data-path="resources">Resources</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="section">
+      <div class="container">
+        <p class="content is-medium">
+          Lectures, demos and practical activities from class. Much of the code
+          is written live, so treat it as a working example rather than a
+          polished solution. To get your own copy, follow the
+          <a data-path="README.md">setup guide</a>.
+        </p>
+
+        <!-- Weeks -->
+        <h2 id="weeks" class="title is-4 mt-6">Weekly Sessions</h2>
+        <div id="weeksGrid" class="columns is-multiline"></div>
+
+        <!-- Projects and resources -->
+        <h2 class="title is-4 mt-6">Projects &amp; Resources</h2>
+        <div id="routesGrid" class="columns is-multiline"></div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="content has-text-centered">
+        <p>
+          Maintained by North Metropolitan TAFE. Released under
+          <a data-path="LICENSE">CC0 1.0</a>.
+          <span id="lastUpdated"></span>
+        </p>
+        <p>
+          <a href="https://github.com/NM-TAFE/dip-adv-prog-python">GitHub repo</a>
+        </p>
+      </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+      // New semester? Update this and the branch in .github/workflows/pages.yml
+      const BRANCH = "2026S2";
+      const REPO = "https://github.com/NM-TAFE/dip-adv-prog-python";
+
+      // One entry per weekX folder. Add a line here when you add a folder.
+      const weeks = {
+        2: ["Arrays & Linked Lists", "Dynamic arrays, stacks and linked lists"],
+        3: ["Hashing & Hash Tables", "Pearson hashing and collisions"],
+        4: ["Sorting Algorithms", "Sorting and comparison dunder methods"],
+        5: ["Searching", "Linear, binary, breadth-first and depth-first search"],
+        6: ["Trees & Graphs", "Binary trees, graphs and Guess the Animal"],
+        7: ["Debugging & Testing", "pdb, logging, pytest, mocking and patching"],
+        8: ["Design Patterns", "Patterns, decorators, generators and async"],
+        9: ["Django & Model Optimisation", "Start the Notifier app and tune ML models"],
+        11: ["Flask & APIs", "Build a web app on the NASA API"],
+        12: ["Django Templates", "Dashboards, template blocks and CSV uploads"],
+        13: ["Deployment", "Run a Flask app on a Proxmox server"],
+      };
+
+      const routes = [
+        ["notifier-app", "fa-bell", "Notifier App", "Django app built across the later weeks"],
+        ["resources/Project Kick Off", "fa-rocket", "Project Kick Off", "Specification and GitHub templates for the final project"],
+        ["resources", "fa-book", "Resources", "Cheat sheets, server setup and sample files"],
+      ];
+
+      const repoUrl = (path) => `${REPO}/tree/${BRANCH}/${encodeURI(path)}`;
+
+      function createCard(path, icon, title, subtitle) {
+        const col = document.createElement("div");
+        col.className = "column is-one-quarter-desktop is-half-tablet";
+        col.innerHTML = `
+          <a class="card-link" href="${repoUrl(path)}">
+            <div class="card">
+              <div class="card-content">
+                <p class="title is-5">
+                  <span class="icon" aria-hidden="true"><i class="fas ${icon}"></i></span>
+                  ${title}
+                </p>
+                <p class="subtitle is-6">${subtitle}</p>
+                ${path.startsWith("week") ? `<span class="tag is-info is-light">Week ${path.slice(4)}</span>` : ""}
+              </div>
+            </div>
+          </a>`;
+        return col;
+      }
+
+      // Weeks
+      for (const [week, [title, subtitle]] of Object.entries(weeks)) {
+        const path = `week${week}`;
+        document
+          .getElementById("weeksGrid")
+          .appendChild(createCard(path, "fa-calendar-week", title, subtitle));
+
+        const item = document.createElement("a");
+        item.className = "navbar-item";
+        item.href = repoUrl(path);
+        item.textContent = `Week ${week} – ${title}`;
+        document.getElementById("weeksDropdown").appendChild(item);
+      }
+
+      // Projects and resources
+      for (const route of routes) {
+        document.getElementById("routesGrid").appendChild(createCard(...route));
+      }
+
+      // Links written in the page as data-path
+      document.querySelectorAll("a[data-path]").forEach((link) => {
+        link.href = repoUrl(link.dataset.path);
+      });
+
+      // Navbar burger
+      document.querySelectorAll(".navbar-burger").forEach((burger) => {
+        burger.addEventListener("click", (event) => {
+          event.preventDefault();
+          const open = burger.classList.toggle("is-active");
+          burger.setAttribute("aria-expanded", open);
+          document
+            .getElementById(burger.dataset.target)
+            .classList.toggle("is-active", open);
+        });
+      });
+
+      // Date this page was last deployed
+      document.getElementById("lastUpdated").textContent =
+        "Last updated " +
+        new Date(document.lastModified).toLocaleDateString("en-AU", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        }) +
+        ".";
+    </script>
+  </body>
+</html>
